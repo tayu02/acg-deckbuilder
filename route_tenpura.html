@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天プラルート解説 ｜ ACGデッキレシピクリエイター</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png.PNG">
+<link rel="icon" type="image/png" href="apple-touch-icon.png.PNG">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:0 0 60px; background:#0f1a24; color:#e0e8d0;
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+         font-size:15px; line-height:1.8; -webkit-text-size-adjust:100%; }
+  header { background:linear-gradient(135deg,#1f2f1f,#1a2a3a); padding:18px 16px;
+           border-bottom:3px solid #5a9a5a; }
+  h1 { margin:0; font-size:20px; color:#a8e0a8; }
+  .sub { margin-top:4px; font-size:13px; color:#8aa08a; }
+  main { max-width:820px; margin:0 auto; padding:0 16px; }
+  h2 { font-size:17px; color:#ffcc77; border-left:5px solid #ffcc77;
+       padding-left:10px; margin:30px 0 12px; }
+  h3 { font-size:15px; color:#a8e0a8; margin:22px 0 8px; }
+  p { margin:10px 0; }
+  .card { color:#ffee88; font-weight:bold; }
+  .tok { color:#9ad6ff; font-weight:bold; }
+  .box { background:#16242e; border:1px solid #2e4a3e; border-radius:10px;
+         padding:14px 16px; margin:14px 0; }
+  .warn { border-color:#8a6a3a; background:#241f16; }
+  .key { border-color:#5a9a5a; background:#16261c; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
+  th,td { border:1px solid #2e4a3e; padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#1a2a22; color:#a8e0a8; white-space:nowrap; }
+  /* ステップ送り */
+  .stepper { background:#16242e; border:2px solid #5a9a5a; border-radius:12px;
+             padding:16px; margin:16px 0; }
+  .stepnum { display:inline-block; background:#5a9a5a; color:#0f1a24; font-weight:bold;
+             border-radius:6px; padding:1px 9px; font-size:13px; margin-bottom:8px; }
+  .steptitle { font-size:16px; font-weight:bold; color:#a8e0a8; margin:4px 0 8px; }
+  .stepbody { min-height:5.5em; }
+  .board { margin-top:12px; padding-top:10px; border-top:1px dashed #2e4a3e;
+           font-size:13px; color:#b8c8a8; }
+  .nav { display:flex; gap:10px; align-items:center; margin-top:14px; }
+  .nav button { flex:1; padding:11px; font-size:15px; font-weight:bold; cursor:pointer;
+                background:#2a4a3a; color:#e0e8d0; border:1px solid #5a9a5a; border-radius:9px; }
+  .nav button:disabled { opacity:.35; cursor:default; }
+  .dots { text-align:center; margin-top:10px; }
+  .dots span { display:inline-block; width:8px; height:8px; margin:0 3px; border-radius:50%;
+               background:#2e4a3e; }
+  .dots span.on { background:#a8e0a8; }
+  ol,ul { padding-left:1.3em; margin:10px 0; }
+  li { margin:5px 0; }
+  .back { display:inline-block; margin:22px 0 0; color:#9ad6ff; font-size:14px; }
+  code { background:#1a2a22; padding:1px 5px; border-radius:4px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>天プラルート</h1>
+  <div class="sub">《天命の門出》＋《深淵の化け鷲》＋《増殖するプラナリア》</div>
+</header>
+<main>
+
+<h2>どういうルートか</h2>
+<p><span class="card">《天命の門出》</span>1枚から<span class="card">《深淵の化け鷲》</span>を出し、<span class="card">《増殖するプラナリア》</span>の能力を得ることで、<strong>ドローするたびに化け鷲が増える</strong>盤面を作るルートです。増えた化け鷲は1体ごとにデッキからコスト2以下のカードを選んで能力を得るので、展開・ドロー・ループのすべてが1枚から始まります。</p>
+
+<div class="box key">
+<h3 style="margin-top:0">核になっている1行</h3>
+<p><span class="card">《深淵の化け鷲》</span>の【固有】</p>
+<p><code>これが戦場に出る時、あなたのデッキからコスト2以下のカード1枚を探して墓地に置く。ゲーム終了時まで、これはそれの能力を得る。</code></p>
+<p><span class="card">《増殖するプラナリア》</span>が出すのは「<strong>これ</strong>の複製トークン」、つまり化け鷲の複製です。トークンも化け鷲なので、<strong>1体出るたびにこの【固有】が誘発します</strong>。トークンの数だけ「デッキからコスト2以下を自由に選んで能力コピー」が無料で付いてくる、というのがこのルートの正体です。</p>
+</div>
+
+<h2>パーツ</h2>
+<table>
+<tr><th>役割</th><th>カード</th></tr>
+<tr><td>コア</td><td><span class="card">天命の門出</span>／<span class="card">深淵の化け鷲</span>／<span class="card">増殖するプラナリア</span></td></tr>
+<tr><td>ドロー（誘発の起点）</td><td><span class="card">草の折籠</span>／<span class="card">活性するオカピ</span>／<span class="card">物色たぬき</span></td></tr>
+<tr><td>デッキ戻し</td><td><span class="card">簡易祭壇</span></td></tr>
+<tr><td>ウェイク役</td><td><span class="card">貧相な道具屋</span></td></tr>
+<tr><td>サーチ</td><td><span class="card">補給クマ</span>／<span class="card">墓地モグラ</span></td></tr>
+<tr><td>打点・フィニッシュ</td><td><span class="card">縄張り</span>（ワシ宣言）／<span class="card">勇気の軍曹</span></td></tr>
+<tr><td>領土条件を整える</td><td>各色の<span class="card">カメレオン</span>／<span class="card">妖狐の巻物</span>／<span class="card">芽吹きの大地</span></td></tr>
+</table>
+<p style="font-size:13px;color:#8aa08a">《天命の門出》はコスト1ですが条件が<strong>平野・山岳・水生・森林</strong>の4種類です。ここを早く揃えることがこのルートの前提になります。</p>
+
+<h2>基本の動き（ワンショット・20点）</h2>
+<p>《天命の門出》1枚とドローソース1枚から、有翼20点が成立します。1ステップずつ送って確認してください。</p>
+
+<div class="stepper">
+  <div class="stepnum" id="sNum">STEP 0</div>
+  <div class="steptitle" id="sTitle"></div>
+  <div class="stepbody" id="sBody"></div>
+  <div class="board" id="sBoard"></div>
+  <div class="nav">
+    <button id="bPrev">← 前へ</button>
+    <button id="bNext">次へ →</button>
+  </div>
+  <div class="dots" id="sDots"></div>
+</div>
+
+<h2>ループ版</h2>
+<p>展開で終わらせず、山札を回し続ける形です。<span class="card">《簡易祭壇》</span>が墓地のカードをデッキに戻すため、山札が尽きません。</p>
+
+<h3>ループ用の初期盤面を作るまで</h3>
+<ol>
+<li>《天命の門出》をプレイ</li>
+<li>《深淵の化け鷲》着地、《増殖するプラナリア》をコピー</li>
+<li>何かでドローして本体の誘発。<span class="tok">トークン1</span>で《補給クマ》をコピー、cipで《天命の門出》を手札に（＝サーチなので本体が再誘発）</li>
+<li><span class="tok">トークン2</span>で《貧相な道具屋》をコピー、cipで《天命の門出》を捨てて《草の折籠》を戦場へ</li>
+<li>《草の折籠》の起動でドロー、本体の誘発で<span class="tok">トークン3</span>が《簡易祭壇》をコピー</li>
+<li>《貧相な道具屋》トークンの起動で《草の折籠》をウェイク → ドロー → <span class="tok">トークン4</span>が《貧相な道具屋》をコピー</li>
+<li>その《貧相な道具屋》トークンで《草の折籠》をもう一度ウェイク</li>
+</ol>
+<div class="box">
+<strong>初期盤面</strong><br>
+【戦場】鷲本体／《簡易祭壇》トークン／ウェイク状態の《草の折籠》／その他トークン2体<br>
+【墓地】《貧相な道具屋》／《草の折籠》／《補給クマ》／《天命の門出》
+</div>
+
+<h3>無限デッキ戻し</h3>
+<ol>
+<li>《草の折籠》でドロー → 本体の誘発</li>
+<li>《簡易祭壇》トークンでその他トークンを生贄にし、《貧相な道具屋》＋戻したいカードをデッキへ</li>
+<li>誘発を解決して《貧相な道具屋》をコピー</li>
+<li>その起動で《草の折籠》をウェイク → 初期盤面に戻る</li>
+</ol>
+<p>トークンはムーブした《貧相な道具屋》トークンで差し引き0。好きなカードを何度でもデッキに戻せます。</p>
+
+<h3>無限コピートークン</h3>
+<p>《補給クマ》＋《天命の門出》を戻す形に変えると、トークンを増やしながら同じことができます。好きなカードをコピーする枠で<span class="card">《勇気の軍曹》</span>を出せば、相手に無限バーンが入ります。</p>
+<p>ループが面倒なら、ドローとサーチを拾い続けてトークンを並べ、最後に<span class="card">《縄張り》</span>をコピーして 5/5《有翼》の集団で殴れば十分です。</p>
+
+<div class="box warn">
+<h3 style="margin-top:0">厳密にやる時の注意</h3>
+<ul>
+<li>《草の折籠》の起動は「引いて、手札1枚をデッキの下に置く」なので、ループ証明の際は手札の入れ替わりも込みで示すこと</li>
+<li>《増殖するプラナリア》の誘発には「<strong>これがトークンでないなら</strong>」が付いています。増殖するのは本体だけで、トークンは増殖しません。ただし<strong>トークンがドローすれば本体が誘発する</strong>ので、実際の回数に制限はかかりません</li>
+<li>《草の折籠》は《唯一》なので場に1枚だけ。ウェイクして使い回します</li>
+</ul>
+</div>
+
+<h2>対策</h2>
+<table>
+<tr><th>手段</th><th>効き方</th></tr>
+<tr><td>《天命の門出》のプレイを妨害する</td><td>最も確実。通る前に止める</td></tr>
+<tr><td>《見猿》</td><td>同様に《天命の門出》を止める</td></tr>
+<tr><td>《神速の火矢》／《電磁高原》</td><td>化け鷲の効果そのものを止める</td></tr>
+<tr><td>「カメレオン」を除去する</td><td>領土条件が揃わなくなる。2キルを防ぐにはこれ</td></tr>
+</table>
+<div class="box warn">
+<p style="margin:0">除去は効きにくいルートです。《天命の門出》の解決後に優先権を持つのはプレイした側なので、除去を構えていてもドロー1回を先に挟まれます。そこからトークンが出てしまうと、上から除去しても別のトークンが能力を拾って連鎖が続きます。<strong>通す前に止めるのが基本</strong>です。</p>
+</div>
+
+<a class="back" href="index.html">← デッキビルダーに戻る</a>
+</main>
+
+<script>
+const STEPS = [
+ { t:"《天命の門出》をプレイ",
+   b:"コストは1。ただし条件は<b>平野・山岳・水生・森林</b>の4種類。ここまで辿り着くのがこのルートの実質的なハードルです。",
+   f:"戦場：なし" },
+ { t:"《深淵の化け鷲》が着地",
+   b:"《天命の門出》の効果でデッキからコスト3の動物を戦場に出します。ここで<span class='card'>《深淵の化け鷲》</span>（3/3・《有翼》）を選びます。",
+   f:"戦場：化け鷲 3/3" },
+ { t:"【固有】で《増殖するプラナリア》をコピー",
+   b:"化け鷲の【固有】が誘発。デッキからコスト2以下の<span class='card'>《増殖するプラナリア》</span>を墓地に置き、<b>ゲーム終了時まで</b>その能力を得ます。以後この化け鷲を「鷲本体」と呼びます。",
+   f:"戦場：鷲本体 3/3（プラナリアの能力つき）" },
+ { t:"ドローして増殖を誘発",
+   b:"何でもいいのでカードを1枚引きます。鷲本体の誘発が立ち、<span class='tok'>化け鷲トークン1体</span>が出ます。",
+   f:"戦場：鷲本体／トークン1" },
+ { t:"トークン1が《活性するオカピ》をコピー",
+   b:"<b>トークンも化け鷲</b>なので、出た時に【固有】が誘発します。デッキから<span class='card'>《活性するオカピ》</span>を墓地に置き、その能力を得ます。これで「攻撃した時にドロー」が付きました。",
+   f:"戦場：鷲本体／トークン1（オカピ）" },
+ { t:"オカピのドローでトークン2",
+   b:"オカピの能力でドロー。引いたので鷲本体が再び誘発し、<span class='tok'>トークン2</span>が出ます。",
+   f:"戦場：鷲本体／トークン1（オカピ）／トークン2" },
+ { t:"トークン2が《縄張り》をコピーしてワシを宣言",
+   b:"<span class='card'>《縄張り》</span>はコスト2の縄張りカード。【固有】で種属を1つ宣言し、その種属の動物に<b>《駿足》とATK+2/DEF+2</b>を与えます。ワシを宣言すると、場の化け鷲が全員 5/5 かつ<b>行動待機を無視して攻撃できる</b>ようになります。",
+   f:"戦場：鷲本体 5/5／トークン1 5/5／トークン2 5/5（全員《駿足》《有翼》）" },
+ { t:"オカピトークンで攻撃（5点）",
+   b:"攻撃した時にオカピの能力が誘発してドロー。そこに鷲本体の増殖が乗って<span class='tok'>トークン3</span>が出ます。コピー先は何でも構いません。",
+   f:"相手ライフ 20 → 15／戦場：5/5 が4体" },
+ { t:"残りの3体でフルパン（15点）",
+   b:"《有翼》は《有翼》を持たない動物に防御されません。5点×3体で15点。<b>合計20点でワンショット成立</b>です。",
+   f:"相手ライフ 15 → 0" },
+];
+let i = 0;
+const $ = id => document.getElementById(id);
+function render(){
+  const s = STEPS[i];
+  $("sNum").textContent = "STEP " + i + " / " + (STEPS.length - 1);
+  $("sTitle").innerHTML = s.t;
+  $("sBody").innerHTML = s.b;
+  $("sBoard").innerHTML = "▸ " + s.f;
+  $("bPrev").disabled = (i === 0);
+  $("bNext").disabled = (i === STEPS.length - 1);
+  $("sDots").innerHTML = STEPS.map((_, k) => '<span class="' + (k === i ? "on" : "") + '"></span>').join("");
+}
+$("bPrev").addEventListener("click", () => { if (i > 0) { i--; render(); } });
+$("bNext").addEventListener("click", () => { if (i < STEPS.length - 1) { i++; render(); } });
+// スワイプでも送れるようにする
+(function(){
+  const el = document.querySelector(".stepper");
+  let x0 = null;
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive:true });
+  el.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (dx < -40 && i < STEPS.length - 1) { i++; render(); }
+    if (dx >  40 && i > 0) { i--; render(); }
+  }, { passive:true });
+})();
+render();
+</script>
+</body>
+</html>
