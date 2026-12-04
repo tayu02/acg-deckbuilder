@@ -132,6 +132,19 @@
       <option value="場面">場面</option>
       <option value="領土">領土</option>
     </select>
+    <select id="searchCost" class="stat-select">
+      <option value="">コスト</option>
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+    </select>
   </div>
   <!-- 3段目 -->
   <div class="stat-row">
@@ -416,10 +429,11 @@ function filterAndRender() {
   const effectVal = (document.getElementById("searchEffect").value || "").toLowerCase().trim();
   const conditionVal = document.getElementById("searchCondition").value;
   const territoryVal = document.getElementById("searchTerritory").value;
+  const costVal = document.getElementById("searchCost").value;
 
   updateRouteGuideBtn(routeVal);
 
-  if (!nameVal && !generalVal && !routeVal && !setVal && !effectVal && !conditionVal && !territoryVal && !illustratorVal) {
+  if (!nameVal && !generalVal && !routeVal && !setVal && !effectVal && !conditionVal && !territoryVal && !illustratorVal && !costVal) {
     cardListEl.innerHTML = "";
     return;
   }
@@ -437,6 +451,8 @@ function filterAndRender() {
     if (routeVal && !(card.route_search || []).includes(routeVal)) return false;
     if (illustratorVal && card.illustrator !== illustratorVal) return false;
     if (setVal && !card.code.startsWith(setVal)) return false;
+    // 領土は cost が空文字列なので、コスト指定時は必ず除外される
+    if (costVal && String(card.cost) !== costVal) return false;
     if (nameVal && !`${card.name} ${card.type} ${card.tribe || ""}`.toLowerCase().includes(nameVal)) return false;
     if (effectVal && !(card.effect || "").toLowerCase().includes(effectVal)) return false;
     if (conditionVal) {
@@ -588,7 +604,7 @@ detailModal.addEventListener("click", (e) => {
 });
 
 // =============== 検索イベント登録 ===============
-["searchName", "searchGeneral", "searchRoute", "searchSet", "searchEffect", "searchCondition", "searchTerritory", "searchIllustrator"].forEach(id => {
+["searchName", "searchGeneral", "searchRoute", "searchSet", "searchEffect", "searchCondition", "searchTerritory", "searchIllustrator", "searchCost"].forEach(id => {
   const el = document.getElementById(id);
   if (el) {
     el.addEventListener("input", filterAndRender);
@@ -598,7 +614,7 @@ detailModal.addEventListener("click", (e) => {
 
 // =============== クリアボタン ===============
 document.getElementById("clearBtn").addEventListener("click", () => {
-  ["searchName","searchGeneral","searchRoute","searchSet","searchEffect","searchCondition","searchTerritory","searchIllustrator"].forEach(id => {
+  ["searchName","searchGeneral","searchRoute","searchSet","searchEffect","searchCondition","searchTerritory","searchIllustrator","searchCost"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
