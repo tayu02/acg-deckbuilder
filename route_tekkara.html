@@ -222,7 +222,7 @@ function initState() {
 const steps = [
   {
     title: "初期状態",
-    text: "手札に道具の骨組みと鉄洗いグマがあります。<br>3ターンかけてコンボを成立させます。",
+    text: "手札に道具の骨組みと鉄洗いグマがあります。<br>3ターンかけてコンボを成立させます。<br><br>※このルートで色を要求するのは<b>鉄洗いグマの森1つだけ</b>です。道具の骨組み（条件無）・鉄クズ（条件無）は無色条件なので、領土はどの色でも構いません。図では森で表示しています。",
     action: s => s,
     turn: "準備",
   },
@@ -252,7 +252,7 @@ const steps = [
       s.hand = s.hand.filter(h => h !== "鉄洗いグマ");
       s.playerField.push("鉄洗いグマ");
       s.playerField.push("鉄クズ①");
-      s.territories = ["森", "土"];
+      s.territories = ["森", "森"];
       s.totalTerritories = 2;
       s.usedTerritories = 1;
       s.turnLabel = "2ターン目";
@@ -280,7 +280,7 @@ const steps = [
     action: s => {
       s.playerField.push("鉄クズ②");
       s.hone_muted = false;
-      s.territories = ["森", "土", "土"];
+      s.territories = ["森", "森", "森"];
       s.totalTerritories = 3;
       s.usedTerritories = 0;
       s.turnLabel = "3ターン目";
@@ -464,7 +464,7 @@ function render() {
   // 領土
   const ta = document.getElementById("territory-area");
   ta.innerHTML = "";
-  (s.territories || ["土"]).forEach((t, i) => {
+  (s.territories || ["森"]).forEach((t, i) => {
     const card = document.createElement("div");
     const isUsed = i < s.usedTerritories;
     card.className = "territory-card" + (isUsed ? " used" : "") + (t === "森" ? " forest" : "");
