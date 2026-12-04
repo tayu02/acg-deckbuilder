@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イルカルート解説</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #081823; color: #d8eaf0; font-family: 'Hiragino Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px; }
+#stage { width: 100%; max-width: 680px; }
+
+#life-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.life-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 13px; color: #8fd8ee; font-weight: bold; }
+.life-bar { width: 120px; height: 12px; background: #1a2a33; border-radius: 6px; overflow: hidden; }
+.life-fill { height: 100%; border-radius: 6px; transition: width 0.6s; }
+.life-fill.player { background: #3fa9d8; }
+.life-fill.enemy { background: #c85a5a; }
+#title-center { text-align: center; color: #7fd4e8; font-size: 14px; flex: 1; }
+
+#field { background: rgba(0,0,0,0.5); border: 2px solid #2a5a70; border-radius: 12px; padding: 7px; }
+
+.zone-label { font-size: 10px; color: #5a8a9a; margin-bottom: 2px; }
+.zone { display: flex; gap: 5px; flex-wrap: wrap; padding: 5px; border-radius: 8px; margin-bottom: 4px; align-items: flex-start; min-height: 12px; }
+.player-zone { background: rgba(40,110,140,0.12); border: 1px solid rgba(40,110,140,0.35); }
+.enemy-zone { background: rgba(140,60,60,0.12); border: 1px solid rgba(140,60,60,0.35); }
+.hand-zone { background: rgba(60,70,150,0.12); border: 1px solid rgba(60,70,150,0.35); }
+.grave-zone { background: rgba(50,50,60,0.3); border: 1px solid rgba(100,100,120,0.45); }
+.territory-zone { display: flex; gap: 4px; padding: 4px 6px; margin-bottom: 4px; flex-wrap: wrap; align-items: center; }
+
+.card-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
+.card { width: 40px; height: 56px; border-radius: 4px; overflow: hidden; border: 2px solid #3a7a95; background: #12303d; position: relative; flex-shrink: 0; transition: transform 0.3s, opacity 0.3s, box-shadow 0.3s; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card.muted { opacity: 0.45; transform: rotate(90deg); }
+.card.highlighted { box-shadow: 0 0 12px 3px #6fe4ff; border-color: #6fe4ff; }
+.card.entering { animation: slideIn 0.35s ease; }
+.card.foe { border-color: #a55; }
+
+.count-label { font-size: 9px; font-weight: bold; color: #bff0ff; background: rgba(20,80,105,0.9); border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+
+.territory-card { width: 34px; height: 22px; border-radius: 4px; background: #16394a; border: 1px solid #3a7a95; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #9fd8ea; font-weight: bold; }
+.territory-card.used { opacity: 0.45; }
+
+@keyframes slideIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+
+#counter-area { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: bold; color: #bff0ff; white-space: nowrap; }
+#counter-bar { flex: 1; min-width: 60px; max-width: 200px; height: 14px; background: #16394a; border: 1px solid #3a7a95; border-radius: 7px; overflow: hidden; }
+#counter-fill { height: 100%; background: linear-gradient(90deg,#2a7a9a,#6fe4ff); width: 0%; transition: width 0.5s; }
+
+#description { background: rgba(0,0,0,0.65); border: 1px solid #2a5a70; border-radius: 10px; padding: 12px 14px; margin-top: 8px; font-size: 13px; line-height: 1.75; min-height: 64px; }
+#step-title { color: #7fe0f5; font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+#step-text { color: #d0e6ee; }
+#step-text b { color: #ffe08a; }
+.rule { display: block; background: rgba(0,0,0,0.45); border-left: 3px solid #3a7a95; padding: 6px 9px; margin: 7px 0; font-size: 11.5px; line-height: 1.6; color: #a8d4e2; white-space: pre-wrap; }
+
+#loop-badge { display: none; font-size: 13px; font-weight: bold; padding: 5px 14px; border-radius: 20px; margin-top: 8px; text-align: center; }
+
+#controls { display: flex; gap: 8px; margin-top: 8px; justify-content: center; align-items: center; }
+.ctrl-btn { padding: 9px 0; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: bold; flex: 1; max-width: 120px; }
+.ctrl-btn.prev { background: #24405a; color: #aaccff; }
+.ctrl-btn.close-btn { background: #333a3a; color: #cccccc; }
+.ctrl-btn.next { background: #1d5a72; color: #aeeaff; }
+#sub-controls { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 6px; }
+.ctrl-btn.play-btn { background: #16485a; color: #88ddff; font-size: 12px; padding: 4px 12px; flex: none; }
+.ctrl-btn.play-btn.playing { background: #4a2a1a; color: #ffaa66; }
+.ctrl-btn.reset { background: #4a1a1a; color: #ffaaaa; font-size: 11px; padding: 4px 12px; flex: none; }
+#step-counter { color: #7a9aa8; font-size: 13px; }
+
+#nav-menu { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; background: rgba(0,0,0,0.5); border: 1px solid #2a5a70; border-radius: 10px; margin-bottom: 8px; }
+.nav-btn { padding: 4px 8px; border: none; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; flex-shrink: 0; }
+.nav-btn.intro  { background: #1a3a44; color: #a8e0ee; }
+.nav-btn.rakuen { background: #15514a; color: #8fe8cc; }
+.nav-btn.beat   { background: #4a2a1a; color: #ffbb88; }
+.nav-btn.weak   { background: #4a1a2a; color: #ffaabb; }
+.nav-btn.matome { background: #26407a; color: #aac4ff; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div id="life-area">
+    <div class="life-bar-wrap">
+      <span>相手 ❤️ <span id="enemy-life-num">20</span></span>
+      <div class="life-bar"><div class="life-fill enemy" id="enemy-life-bar" style="width:100%"></div></div>
+    </div>
+    <div id="title-center">🐬 イルカルート解説</div>
+    <div class="life-bar-wrap">
+      <span>自分 ❤️ <span id="player-life-num">20</span></span>
+      <div class="life-bar"><div class="life-fill player" id="player-life-bar" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div id="field">
+    <div class="zone-label">相手の戦場</div>
+    <div class="zone enemy-zone" id="enemy-field"></div>
+    <div class="zone-label">自分の戦場</div>
+    <div class="zone player-zone" id="player-field"></div>
+    <div class="zone-label">手札</div>
+    <div class="zone hand-zone" id="hand-area"></div>
+    <div class="zone-label">墓地</div>
+    <div class="zone grave-zone" id="grave-area"></div>
+    <div class="zone-label">領土</div>
+    <div class="territory-zone" id="territory-area"></div>
+  </div>
+
+  <div id="counter-area">
+    <span>🏝️ 楽園カウンター</span>
+    <div id="counter-bar"><div id="counter-fill"></div></div>
+    <span id="counter-num">0 / 14</span>
+  </div>
+
+  <div id="nav-menu">
+    <button class="nav-btn intro"  onclick="jumpTo(0)">🐬 導入</button>
+    <button class="nav-btn rakuen" onclick="jumpTo(1)">🏝️ 楽園ルート</button>
+    <button class="nav-btn beat"   onclick="jumpTo(8)">🦈 殴り勝ちルート</button>
+    <button class="nav-btn weak"   onclick="jumpTo(12)">⚠️ 弱点</button>
+    <button class="nav-btn matome" onclick="jumpTo(14)">✅ まとめ</button>
+  </div>
+
+  <div id="controls">
+    <button class="ctrl-btn prev" onclick="prevStep()">◀ 前へ</button>
+    <button class="ctrl-btn close-btn" onclick="history.back()">✕ 閉じる</button>
+    <button class="ctrl-btn next" onclick="nextStep()">次へ ▶</button>
+  </div>
+  <div id="sub-controls">
+    <span id="step-counter"></span>
+    <button class="ctrl-btn play-btn" id="playBtn" onclick="togglePlay()">▶ 再生</button>
+    <button class="ctrl-btn reset" onclick="resetAll()">↺ リセット</button>
+  </div>
+
+  <div id="loop-badge"></div>
+
+  <div id="description">
+    <div id="step-title"></div>
+    <div id="step-text"></div>
+  </div>
+</div>
+
+<script>
+// 使用カードの画像は acgtcg.com（各カードの image フィールドと同一＝ビルダーと同ソース）
+const IMAGES = {
+  "海洋の楽園":       "https://acgtcg.com/img/BP2-024",
+  "初演の仔":         "https://acgtcg.com/img/BP2-021",
+  "熱演のドルフィン":   "https://acgtcg.com/img/BP2-022",
+  "白き海精":         "https://acgtcg.com/img/BP2-023",
+  "海中のギャング":     "https://acgtcg.com/img/BP2-067",
+  "ギガ・クロコ":      "https://acgtcg.com/img/BP2-046",
+  "帝王クロコダイルⅡ世": "https://acgtcg.com/img/ACG-001",
+  "海中への探査":      "https://acgtcg.com/img/ACG-012",
+  "環境不適正":       "https://acgtcg.com/img/ACG-014",
+  "噴水":            "https://acgtcg.com/img/ACG-030",
+  "イルカミネーション":  "https://acgtcg.com/img/ACG-043",
+  "熱烈な再演":       "https://acgtcg.com/img/BP2-025",
+};
+
+const T = n => Array.from({ length: n }, () => "水");
+
+function initState() {
+  return { playerLife: 20, enemyLife: 20, pField: [], eField: [], hand: [], grave: [],
+           territories: T(1), usedTerr: 0, counter: 0 };
+}
+
+const steps = [
+  // ===== 導入 =====
+  {
+    section: "intro",
+    title: "━━ イルカルート ━━",
+    text: "青のイルカで固めたコントロール。<b>勝ち筋が2つあり、どちらを主軸に置くかで動きが全く変わります。</b>" +
+          "<br><br>🏝️ <b>楽園ルート</b>：海洋の楽園のカウンターを14個ためて特殊勝利<br>" +
+          "🦈 <b>殴り勝ちルート</b>：白き海精の3点クロックから大型で〆る<br><br>" +
+          "上のボタンで切り替えられます。まずは共通のエンジンから。",
+    action: s => initState(),
+  },
+
+  // ===== 楽園ルート =====
+  {
+    section: "rakuen",
+    title: "🏝️ エンジンの正体：相手にプレイさせること",
+    text: "このデッキの中核は海洋の楽園です。" +
+          "<span class='rule'>海洋の楽園  BP2-024 / 縄張り・イルカ / コスト1 / 条件水 / 《唯一》\n" +
+          "【プレイ】デッキからコスト1のイルカ動物1枚を探して戦場に出す。これを戦場に出す。\n" +
+          "【誘発】相手のターン中、相手がカードをプレイした時、これに成長カウンター1個を置く。\n" +
+          "【誘発】相手の日没フェイズ開始時、成長カウンター14個以上なら、あなたはゲームに勝利する。</span>" +
+          "<b>相手がプレイした回数が14回で勝ちます。</b>つまりこのデッキでは、" +
+          "<b>妨害もバウンスも「相手に再プレイを強いる」ので、そのままカウンターになります。</b>" +
+          "普通のコントロールと違い、相手を動かし続けることが得点行為です。",
+    action: s => { const n = initState(); n.hand = [{ name: "海洋の楽園" }, { name: "海中への探査" }, { name: "噴水" }]; return n; },
+    highlight: ["海洋の楽園"],
+  },
+  {
+    section: "rakuen",
+    title: "①【自分のターン】海洋の楽園をプレイ",
+    text: "コスト1・条件水。プレイ効果で<b>デッキからコスト1のイルカ動物を戦場に出し</b>、そのあと楽園自身が出ます。" +
+          "<br>出すのは<b>初演の仔</b>。この子も楽園と同じ誘発を持っています。" +
+          "<span class='rule'>初演の仔  BP2-021 / 動物・イルカ / コスト1 / 条件水 / ATK 1／DEF 1\n" +
+          "【誘発】相手のターン中、相手がカードをプレイした時、これに成長カウンター1個を置く。\n" +
+          "【誘発】相手の日没フェイズ開始時、成長カウンター3個以上が置かれているこれを生贄に捧げて発動する。\n" +
+          "　　　　デッキからコスト3以下のイルカ動物カード1枚を探して、戦場に出す。</span>" +
+          "楽園は《唯一》なので1枚しか置けません。4枚積むのは<b>引くため</b>です。",
+    action: s => {
+      const n = initState();
+      n.territories = T(1); n.usedTerr = 1;
+      n.pField = [{ name: "海洋の楽園", entering: true }, { name: "初演の仔", entering: true }];
+      n.hand = [{ name: "海中への探査" }, { name: "噴水" }];
+      return n;
+    },
+    highlight: ["海洋の楽園", "初演の仔"],
+  },
+  {
+    section: "rakuen",
+    title: "②【相手のターン】相手が動くたびにカウンターが乗る",
+    text: "相手が3枚プレイしました。<b>楽園と初演の仔に、それぞれ成長カウンターが3個ずつ乗ります。</b>" +
+          "<br><br>ここが感覚的に掴みにくいところです。普通は「相手にたくさん動かれた＝不利」ですが、" +
+          "このデッキでは<b>相手が動いた分だけ勝利に近づいています。</b>" +
+          "盤面が苦しくても、裏でカウンターは進んでいます。",
+    action: s => {
+      const n = { ...s, counter: 3 };
+      n.territories = T(2); n.usedTerr = 0;
+      n.eField = [{ name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }, { name: "相手の道具", foe: true }];
+      n.pField = [{ name: "海洋の楽園", count: "🌱×3" }, { name: "初演の仔", count: "🌱×3" }];
+      return n;
+    },
+    highlight: ["海洋の楽園", "初演の仔"],
+    badge: "🌱 成長カウンター 3",
+  },
+  {
+    section: "rakuen",
+    title: "③【相手のターン】白き海精を相手ターンに投げる",
+    text: "白き海精は<b>相手のターンに、ほぼタダで出ます。</b>" +
+          "<span class='rule'>白き海精  BP2-023 / 動物・イルカ / コスト3 / 条件水水 / ATK 3／DEF 2 / 《敏捷》《早業》\n" +
+          "【固有】相手のターン中、これをプレイする時、コストをⓧ軽減する。\n" +
+          "　　　　Xはこのターン中に相手がプレイしたカードの数に等しい。\n" +
+          "【常時】あなたは「白き海精」カードを1ターンに1度しかプレイできない。</span>" +
+          "《敏捷》で相手ターンにプレイでき、<b>相手が3枚プレイしていればコスト0。</b>" +
+          "さらに《早業》を持つので、<b>出たそのターンにムーブして起動できます。</b>" +
+          "相手が動くほど安くなる、という点で楽園と同じ方向を向いています。",
+    action: s => {
+      const n = { ...s, counter: 3 };
+      n.pField = [{ name: "海洋の楽園", count: "🌱×3" }, { name: "初演の仔", count: "🌱×3" }, { name: "白き海精", entering: true }];
+      return n;
+    },
+    highlight: ["白き海精"],
+  },
+  {
+    section: "rakuen",
+    title: "④ 海精の起動＝カウンター加速装置",
+    text: "海精のバウンスは、よく読むと<b>自分が先に手札へ帰ります。</b>" +
+          "<span class='rule'>【起動（戦場）】相手の狩りフェイズ中のみ起動できる。ムーブ、相手の戦場のコスト3以下の存在1つを対象に発動する。\n" +
+          "　　　　　　　　これを持ち主の手札に戻す。戻したなら、それを持ち主の手札に戻す。\n" +
+          "　　　　　　　　このターン中、相手は次にプレイするカードのコストを③軽減してもよい。</span>" +
+          "最後の「<b>相手に③軽減</b>」は一見デメリットですが、<b>相手が戻された札を出し直しやすくなる＝カウンターがもう1個増える</b>ので、" +
+          "このデッキでは噛み合っています。海精自身も手札に戻るので使い捨てになりません。" +
+          "<br><br>ただし1ターン1枚制限があるので、<b>戻した海精はそのターン出し直せません。</b>" +
+          "「2体並んだらバウンスに使う」と言われるのは、<b>1体を戻しても残り1体でクロックが続くから</b>です。",
+    action: s => {
+      const n = { ...s, counter: 5 };
+      n.eField = [{ name: "相手の動物", foe: true }, { name: "相手の道具", foe: true }];
+      n.pField = [{ name: "海洋の楽園", count: "🌱×5" }, { name: "初演の仔", count: "🌱×3" }];
+      n.hand = [{ name: "白き海精" }, { name: "噴水" }];
+      return n;
+    },
+    highlight: ["白き海精"],
+    badge: "🌱 成長カウンター 5",
+  },
+  {
+    section: "rakuen",
+    title: "⑤ 初演の仔が海精に化ける",
+    text: "初演の仔に成長カウンターが3個以上たまったので、<b>相手の日没フェイズに生贄にしてコスト3以下のイルカ動物をリクルート</b>します。" +
+          "<br>コスト3以下のイルカ＝<b>白き海精</b>。1/1が3/2のクロックに変わります。" +
+          "<br><br>焰奏さんの「<b>楽園は初演を展開できる札くらいの認識</b>」はここのことで、" +
+          "14カウンターを狙わなくても<b>楽園→初演→海精というサーチの連鎖</b>として機能します。",
+    action: s => {
+      const n = { ...s, counter: 7 };
+      n.territories = T(3); n.usedTerr = 0;
+      n.pField = [{ name: "海洋の楽園", count: "🌱×7" }, { name: "白き海精", entering: true }];
+      n.grave = [{ name: "初演の仔" }];
+      n.hand = [{ name: "噴水" }];
+      return n;
+    },
+    highlight: ["白き海精"],
+    badge: "🌱 成長カウンター 7",
+  },
+  {
+    section: "rakuen",
+    title: "⑥ 14個到達 → 特殊勝利",
+    text: "相手の日没フェイズ開始時、楽園に成長カウンターが14個以上。<b>ライフに関係なく勝利です。</b>🏆" +
+          "<br><br>ただし14個は<b>相手ターンのプレイだけ</b>を数えます。相手が1ターンに2〜3回動くとして<b>5〜7ターン分</b>。" +
+          "その間ずっと耐え切る必要があります。" +
+          "<br><br>だから<b>このルートが成立するのは「相手が細かく何度も動いてくれる」時だけ</b>です。" +
+          "大型を1〜2枚しか投げてこない相手には、カウンターが全く貯まりません。",
+    action: s => {
+      const n = { ...s, counter: 14 };
+      n.territories = T(5); n.usedTerr = 0;
+      n.pField = [{ name: "海洋の楽園", count: "🌱×14" }, { name: "白き海精" }, { name: "白き海精" }];
+      n.eField = [{ name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }];
+      return n;
+    },
+    highlight: ["海洋の楽園"],
+    badge: "🏆 楽園カウンター14 → 特殊勝利",
+  },
+
+  // ===== 殴り勝ちルート =====
+  {
+    section: "beat",
+    title: "🦈 考え方を切り替える：このデッキに除去は0枚",
+    text: "実戦の主軸はむしろこちらです。<b>大会レシピのメインデッキには、除去が1枚も入っていません。</b>" +
+          "<span class='rule'>名古屋港水族館(50枚) … 妨害17 / バウンス7 / 除去 0\n" +
+          "f0gg(42枚)        … 妨害14 / バウンス6 / 除去 0（淘汰2はサイド）</span>" +
+          "<b>バウンスは除去ではないので、盤面の総量が減りません。</b>噴水を1枚切る→相手が出し直す。" +
+          "こちらの手札が1枚減り、相手の盤面は元通り。増えたのはカウンター1個だけです。" +
+          "<br><br>つまり<b>受けに回り続けても盤面は打開できません。</b>" +
+          "「ひたすら現状維持で苦しい」という感想になるのは、このデッキをコントロールだと思って回した時です。" +
+          "<b>実際はテンポデッキで、序盤から殴るのが本線。</b>楽園は保険です。",
+    action: s => {
+      const n = initState();
+      n.territories = T(2); n.usedTerr = 0;
+      n.hand = [{ name: "白き海精" }, { name: "熱演のドルフィン" }, { name: "環境不適正" }];
+      return n;
+    },
+  },
+  {
+    section: "beat",
+    title: "① 海精と熱演で、序盤から隙あらば殴る",
+    text: "白き海精 ATK3、熱演のドルフィン ATK2。<b>この3点クロックが本体の打点源</b>です。" +
+          "<span class='rule'>熱演のドルフィン  BP2-022 / 動物・イルカ / コスト2 / 条件水水 / ATK 2／DEF 3 / 《唯一》《早業》\n" +
+          "【起動（戦場）】相手のターン中、このターン中に相手がカード3枚以上をプレイしているなら起動できる。\n" +
+          "　　　　　　　　ムーブ、あなたの墓地のイルカ特技カード1枚を対象に発動する。それをプレイする。\n" +
+          "【起動（手札）】①を支払って、手札のこれを捨てて発動する。\n" +
+          "　　　　　　　　デッキからコスト1のイルカ存在カード1枚を探して、手札に加える。</span>" +
+          "熱演は<b>墓地のイルカ特技を撃ち直す装置</b>でもあります（熱烈な再演・海中の見真似・イルカミネーション）。" +
+          "手札から捨てればコスト1のイルカ存在＝<b>楽園か初演の仔</b>をサーチできます。",
+    action: s => {
+      const n = initState();
+      n.territories = T(3); n.usedTerr = 2; n.enemyLife = 15; n.counter = 2;
+      n.pField = [{ name: "白き海精" }, { name: "熱演のドルフィン" }];
+      n.eField = [{ name: "相手の動物", foe: true }];
+      n.hand = [{ name: "環境不適正" }];
+      n.grave = [{ name: "噴水" }, { name: "熱烈な再演" }];
+      return n;
+    },
+    highlight: ["白き海精", "熱演のドルフィン"],
+    badge: "🐬 3＋2 で 5点",
+  },
+  {
+    section: "beat",
+    title: "② 耐えた分だけ、肉が安くなる",
+    text: "ここがこのデッキで一番うまくできている部分です。" +
+          "<span class='rule'>海中のギャング  BP2-067 / 動物・シャチ / コスト7 / 条件水水水水 / ATK 5／DEF 5 / 《突破》\n" +
+          "【固有】これをプレイする時、あなたの墓地の非存在カード5枚を除外して適用してもよい。\n" +
+          "　　　　これをプレイするコストを⑤軽減する。\n" +
+          "【誘発（戦場）】相手が非存在カードをプレイした時、これにATK-1/DEF-1カウンターX個を置いて発動してもよい。\n" +
+          "　　　　　　　　それを持ち主の手札に戻す。Xはそのプレイのコストの値に等しい。</span>" +
+          "デッキの<b>非存在カードは35枚</b>（特技27・場面8）。撃った妨害とバウンスがそのまま墓地に積まれるので、" +
+          "<b>対応に追われた時間が、そのままギャングの支払い原資になります。</b>" +
+          "中盤には<b>実質コスト2の5/5《突破》</b>。苦しい現状維持は、無駄ではなく仕込みでした。",
+    action: s => {
+      const n = initState();
+      n.territories = T(4); n.usedTerr = 2; n.enemyLife = 10; n.counter = 6;
+      n.pField = [{ name: "白き海精" }, { name: "熱演のドルフィン" }, { name: "海中のギャング", entering: true }];
+      n.eField = [{ name: "相手の動物", foe: true }];
+      n.grave = [{ name: "噴水" }, { name: "環境不適正" }];
+      return n;
+    },
+    highlight: ["海中のギャング"],
+    badge: "🦈 墓地5枚除外 → 実質コスト2",
+  },
+  {
+    section: "beat",
+    title: "③ 大型は「肉」であり「置物の妨害」でもある",
+    text: "妨害とバウンスは撃ったら墓地で、盤面に何も残りません。<b>解決後も残って毎ターン働くのは大型だけ</b>です。" +
+          "<br>しかもこの2枚は、壁であると同時に<b>継続的な干渉手段</b>になっています。" +
+          "<span class='rule'>ギガ・クロコ  BP2-046 / コスト5 / 条件水水水水水 / ATK 7／DEF 4 / 《突破》\n" +
+          "【誘発（戦場）】カードがプレイされた時、手札のカード1枚を捨てて、そのプレイ1つを対象に発動してもよい。\n" +
+          "　　　　　　　　それがコストXなら、それを妨害する。Xは捨てたカードのコストの値に等しい。</span>" +
+          "ギガ・クロコは手札さえあれば<b>コスト制限なしの打ち消し</b>になり、" +
+          "汎用妨害が環境不適正しかないという穴をここで埋めます。" +
+          "<br><br>そして<b>《突破》（総合ルール1904.2）は、防御動物の許容ダメージ量を超えた分がそのまま相手に通ります。</b>" +
+          "守りに置いた肉が、止まらないクロックに化ける。帝王クロコダイルⅡ世（7/4）も同じ役割です。",
+    action: s => {
+      const n = initState();
+      n.territories = T(5); n.usedTerr = 4; n.enemyLife = 0; n.counter = 8;
+      n.pField = [{ name: "白き海精" }, { name: "海中のギャング" }, { name: "ギガ・クロコ", entering: true }];
+      n.eField = [{ name: "相手の動物", foe: true }];
+      n.grave = [{ name: "噴水" }, { name: "環境不適正" }];
+      return n;
+    },
+    highlight: ["ギガ・クロコ", "海中のギャング"],
+    badge: "🏁 5/5突破＋7/4突破 で〆",
+  },
+
+  // ===== 弱点 =====
+  {
+    section: "weak",
+    title: "⚠️ 弱点①：準備フェイズには触れない",
+    text: "海精のバウンスには見落としやすい制限があります。" +
+          "<span class='rule'>【起動（戦場）】相手の 狩りフェイズ中のみ 起動できる。</span>" +
+          "<b>準備フェイズで完結するコンボには、一切干渉できません。</b>" +
+          "相手が準備フェイズ中にカウンターを無限に稼ぐ型（キメサイ系など）に対しては、" +
+          "バウンスを構えていても何も止められずに負けます。" +
+          "<br><br>同じ理由で、<b>墓地起動（百戦錬磨・開闢など）も素通り</b>です。" +
+          "墓地効果は「プレイ」ではないので、どの妨害も当たらず、楽園のカウンターも増えません。",
+    action: s => {
+      const n = initState();
+      n.territories = T(5); n.usedTerr = 0; n.counter = 9; n.playerLife = 6;
+      n.pField = [{ name: "海洋の楽園", count: "🌱×9" }, { name: "白き海精" }];
+      n.eField = [{ name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }];
+      return n;
+    },
+    badge: "⚠️ 狩りフェイズ限定",
+  },
+  {
+    section: "weak",
+    title: "⚠️ 弱点②：汎用妨害が環境不適正だけ",
+    text: "妨害は枚数こそ多いものの、<b>ほぼ全てにコスト制限があります。</b>" +
+          "<span class='rule'>環境不適正     制限なし（条件 水無無無無）\n" +
+          "熱烈な再演     コスト1以下\n" +
+          "海中の見真似   コスト2以下・1ターン1枚\n" +
+          "イルカミネーション コスト2以下・2枚目以降は+③\n" +
+          "海触腐食       コスト4以下\n" +
+          "ペンギンフォース  動物プレイ以外・全領土がムーブ状態になる</span>" +
+          "<b>3コスト以上の非存在カードへの回答が薄く</b>、5コスト以上を連発されると打てる妨害がありません。" +
+          "海精のバウンスも<b>コスト3以下限定</b>で、4以上は噴水（コスト4以下）か差別的海流に頼ることになります。" +
+          "<br><br>対策としては<b>海触腐食の増量</b>、またはサイドの<b>鉄檻</b>（すべての動物が攻撃できない／" +
+          "殴ってこない楽園デッキだけが一方的に得をする）が挙がっています。",
+    action: s => {
+      const n = initState();
+      n.territories = T(5); n.usedTerr = 0; n.counter = 9; n.playerLife = 6;
+      n.hand = [{ name: "熱烈な再演" }, { name: "イルカミネーション" }];
+      n.pField = [{ name: "海洋の楽園", count: "🌱×9" }, { name: "白き海精" }];
+      n.eField = [{ name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }, { name: "相手の動物", foe: true }];
+      return n;
+    },
+    badge: "⚠️ 5コスト以上に回答なし",
+  },
+
+  // ===== まとめ =====
+  {
+    section: "matome",
+    title: "✅ まとめ：イルカルート",
+    text: "🏝️ <b>楽園ルート</b>：相手のプレイ14回で特殊勝利。" +
+          "<b>相手が細かく何度も動くデッキ</b>（三命三不・アルマジロなど）に対してのみ現実的。" +
+          "<br>🦈 <b>殴り勝ちルート</b>：海精と熱演で序盤から削り、墓地が貯まったギャングと大型で〆る。<b>こちらが本線。</b>" +
+          "<br><br><b>判断基準はシンプルです。</b>相手が勝手にプレイを重ねてくれるなら楽園を狙い、" +
+          "大型を数枚投げてくるだけの相手なら楽園は捨てて殴る。実戦レポでも、" +
+          "ライオン系が相手の時は「<b>楽園ルートはほぼ捨てで場の熱演2体で殴り勝つプランに一貫させる</b>」と明確に切り替えています。" +
+          "<br><br>⚠️ <b>このデッキにメイン除去は0枚です。</b>受けに回り続けても盤面は打開できません。" +
+          "耐えるのは目的ではなく、<b>ギャングの代金を墓地に積む時間</b>だと考えるのが正解です。",
+    action: s => {
+      const n = initState();
+      n.territories = T(5); n.usedTerr = 0; n.enemyLife = 0; n.counter = 14;
+      n.pField = [{ name: "海洋の楽園", count: "🌱×14" }, { name: "白き海精" }, { name: "海中のギャング" }, { name: "ギガ・クロコ" }];
+      return n;
+    },
+  },
+];
+
+let currentStep = 0;
+let state = initState();
+
+function getImg(name) { return Object.keys(IMAGES).find(k => name.includes(k)); }
+
+function makeCard(card, highlighted) {
+  const wrap = document.createElement("div");
+  wrap.className = "card-wrap";
+  const div = document.createElement("div");
+  div.className = "card" + (card.muted ? " muted" : "") + (card.foe ? " foe" : "") + (highlighted ? " highlighted" : "");
+  if (card.entering) div.classList.add("entering");
+  const imgKey = getImg(card.name);
+  if (imgKey) {
+    const img = document.createElement("img");
+    img.src = IMAGES[imgKey];
+    img.onerror = () => {
+      div.style.cssText += ";display:flex;align-items:center;justify-content:center;font-size:7px;color:#ddd;text-align:center;padding:2px;";
+      div.textContent = card.name;
+    };
+    div.appendChild(img);
+  } else {
+    div.style.cssText += ";display:flex;align-items:center;justify-content:center;font-size:8px;color:#bff0ff;text-align:center;padding:2px;background:#15303c;";
+    div.textContent = card.name;
+  }
+  wrap.appendChild(div);
+  if (card.count) {
+    const label = document.createElement("div");
+    label.className = "count-label";
+    label.textContent = card.count;
+    wrap.appendChild(label);
+  }
+  return wrap;
+}
+
+function fillZone(id, list, highlights) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  (list || []).forEach(c => el.appendChild(makeCard(c, (highlights || []).some(h => c.name.includes(h)))));
+}
+
+function render() {
+  const s = state;
+  const step = steps[currentStep];
+  const hl = step.highlight || [];
+
+  document.getElementById("enemy-life-num").textContent = Math.max(0, s.enemyLife);
+  document.getElementById("enemy-life-bar").style.width = (Math.max(0, s.enemyLife) / 20 * 100) + "%";
+  document.getElementById("player-life-num").textContent = Math.max(0, s.playerLife);
+  document.getElementById("player-life-bar").style.width = (Math.max(0, s.playerLife) / 20 * 100) + "%";
+
+  fillZone("enemy-field", s.eField, hl);
+  fillZone("player-field", s.pField, hl);
+  fillZone("hand-area", s.hand, hl);
+  fillZone("grave-area", s.grave, hl);
+
+  const ta = document.getElementById("territory-area");
+  ta.innerHTML = "";
+  (s.territories || []).forEach((t, i) => {
+    const card = document.createElement("div");
+    card.className = "territory-card" + (i < (s.usedTerr || 0) ? " used" : "");
+    card.textContent = i < (s.usedTerr || 0) ? t + "↷" : t;
+    ta.appendChild(card);
+  });
+
+  const c = Math.min(14, s.counter || 0);
+  document.getElementById("counter-fill").style.width = (c / 14 * 100) + "%";
+  document.getElementById("counter-num").textContent = c + " / 14";
+
+  document.getElementById("step-title").textContent = step.title;
+  document.getElementById("step-text").innerHTML = step.text;
+  document.getElementById("step-counter").textContent = (currentStep + 1) + " / " + steps.length;
+
+  const badge = document.getElementById("loop-badge");
+  if (step.badge) {
+    badge.style.cssText = "display:block;background:#16485a;color:#aeeaff;font-size:13px;font-weight:bold;padding:5px 14px;border-radius:20px;margin-top:8px;text-align:center;border:1px solid #3a9ac0;";
+    badge.textContent = step.badge;
+  } else { badge.style.display = "none"; }
+}
+
+function deepCopy(s) {
+  return { ...s,
+    pField: (s.pField || []).map(c => ({ ...c })),
+    eField: (s.eField || []).map(c => ({ ...c })),
+    hand:   (s.hand   || []).map(c => ({ ...c })),
+    grave:  (s.grave  || []).map(c => ({ ...c })),
+    territories: [...(s.territories || [])],
+  };
+}
+
+function applyStep(idx) { state = steps[idx].action(deepCopy(state)); render(); }
+function jumpTo(idx)  { stopPlay(); currentStep = idx; applyStep(currentStep); }
+function nextStep()   { stopPlay(); if (currentStep < steps.length - 1) { currentStep++; applyStep(currentStep); } }
+function prevStep()   { stopPlay(); if (currentStep > 0) { currentStep--; applyStep(currentStep); } }
+function resetAll()   { stopPlay(); currentStep = 0; state = initState(); applyStep(0); }
+
+let playTimer = null;
+const PLAY_INTERVAL = 3600;
+function togglePlay() { if (playTimer) stopPlay(); else startPlay(); }
+function startPlay() {
+  const btn = document.getElementById("playBtn");
+  btn.textContent = "⏸ 停止"; btn.classList.add("playing");
+  playTimer = setInterval(() => {
+    if (currentStep < steps.length - 1) { currentStep++; applyStep(currentStep); } else stopPlay();
+  }, PLAY_INTERVAL);
+}
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  const btn = document.getElementById("playBtn");
+  if (btn) { btn.textContent = "▶ 再生"; btn.classList.remove("playing"); }
+}
+
+applyStep(0);
+</script>
+</body>
+</html>
