@@ -91,7 +91,7 @@
 <div class="search-area">
   <!-- 1段目 -->
   <div class="stat-row">
-    <input type="text" id="searchName" class="search-input" placeholder="カード名・タイプ・種族" style="flex:1; min-width:0;">
+    <input type="text" id="searchName" class="search-input" placeholder="カード名・タイプ・種属" style="flex:1; min-width:0;">
     <select id="searchGeneral" class="stat-select" style="flex:0 0 auto; width:80px; font-size:13px; padding:8px 4px;">
       <option value="">役割</option>
       <option value="ドロー">ドロー</option>
@@ -131,6 +131,7 @@
       <option value="特技">特技</option>
       <option value="場面">場面</option>
       <option value="領土">領土</option>
+      <option value="トークン">トークン</option>
     </select>
     <select id="searchCost" class="stat-select">
       <option value="">コスト</option>
@@ -300,6 +301,8 @@ const maxCopies = 4;
 function getCopyLimit(code) {
   const card = cards.find(c => c.code === code);
   if (!card) return maxCopies;
+  // トークンはデッキ外で用意するカードなのでデッキに入らない
+  if (card.type === "トークン") return 0;
   if (card.type === "領土") return ["RYO-001","RYO-002","RYO-003","RYO-004"].includes(code) ? 10 : 4;
   const m = (card.effect || "").match(/【ルール】「[^」]+」カードはデッキに(\d+)枚まで/);
   return m ? parseInt(m[1], 10) : maxCopies;
@@ -442,10 +445,12 @@ function filterAndRender() {
 
   cards.filter(card => {
     const isTerritory = card.type === "領土";
+    const isToken = card.type === "トークン";
     if (territoryVal) {
       if (!(card.type || "").includes(territoryVal)) return false;
     }
-    if (!territoryVal && isTerritory) return false;
+    // 領土とトークンはデッキ本体とは別枠なので、タイプで明示的に選んだ時だけ出す
+    if (!territoryVal && (isTerritory || isToken)) return false;
     if (generalVal === "禁止") return bannedCards.includes(card.code);
     if (generalVal && !(card.general_effect || []).includes(generalVal)) return false;
     if (routeVal && !(card.route_search || []).includes(routeVal)) return false;
@@ -475,11 +480,13 @@ function filterAndRender() {
     <img src="${getImageUrl(card.code)}" onerror="this.style.background='#223344'">
     ${bannedCards.includes(card.code) ? `<div style="position:absolute;top:4px;left:4px;background:rgba(200,0,0,0.85);color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:4px;">🚫 禁止</div>` : ''}
   </div>
-      <div class="card-controls">
+      ${card.type === "トークン"
+        ? `<div class="card-controls" style="justify-content:center; color:#88aacc; font-size:12px;">デッキ外</div>`
+        : `<div class="card-controls">
         <button class="btn-minus">−</button>
         <div class="count">0</div>
         <button class="btn-plus">＋</button>
-      </div>
+      </div>`}
     `;
     div.addEventListener("click", (e) => {
       if (!e.target.closest("button")) showDetail(card);
@@ -491,6 +498,8 @@ function filterAndRender() {
     const code = card.code;
     const isTerritory = card.type === "領土";
 
+    // トークンはデッキ外で用意するカード。増減ボタン自体を描いていない
+    if (card.type !== "トークン") {
     deck[code] = deck[code] || 0;
     countEl.textContent = deck[code];
 
@@ -517,6 +526,7 @@ function filterAndRender() {
         updateDeckTotal();
       }
     });
+    }
 
     cardListEl.appendChild(div);
   });
@@ -591,7 +601,7 @@ function showDetail(card) {
   _artIndex = 0;
   _renderArt();
   document.getElementById("modalName").textContent = card.name;
-  document.getElementById("modalInfo").innerHTML = `番号: ${card.code}<br>タイプ: ${card.type}<br>種族: ${card.tribe || '－'}<br>ステータス: ${card.stats || '－'}`;
+  document.getElementById("modalInfo").innerHTML = `番号: ${card.code}<br>タイプ: ${card.type}<br>種属: ${card.tribe || '－'}<br>ステータス: ${card.stats || '－'}`;
   document.getElementById("modalEffect").innerHTML = (card.effect || "").replace(/\n/g, '<br>');
   detailModal.style.display = "flex";
 }
@@ -1215,11 +1225,13 @@ async function decodeDeck(url) {
       if (typeof key === "string") return [key, cnt];
       return [idxToCode[key], cnt];
     }
-    if (data.m) data.m.forEach(e => { const [code, cnt] = resolveCode(e); if (code) deck[code] = cnt; });
-    if (data.s) data.s.forEach(e => { const [code, cnt] = resolveCode(e); if (code) sideDeck[code] = cnt; });
+    // トークンはデッキ外で用意するカードなので、URLに混ざっていても取り込まない
+    const isTokenCode = c => cards.find(x => x.code === c)?.type === "トークン";
+    if (data.m) data.m.forEach(e => { const [code, cnt] = resolveCode(e); if (code && !isTokenCode(code)) deck[code] = cnt; });
+    if (data.s) data.s.forEach(e => { const [code, cnt] = resolveCode(e); if (code && !isTokenCode(code)) sideDeck[code] = cnt; });
     if (data.t) data.t.forEach(e => {
       const [code, cnt] = resolveCode(e);
-      if (code) { deck[code] = cnt; deckSide[code] = "territory"; }
+      if (code && !isTokenCode(code)) { deck[code] = cnt; deckSide[code] = "territory"; }
     });
     updateDeckTotal();
   } catch(e) { console.error("デッキ読み込み失敗", e); }
@@ -1769,6 +1781,8 @@ async function importDeckFromQRFile(file) {
           card = cards.find(c => c.code.endsWith(suffix));
         }
         if (!card) { errors.push(`カード未収録 (key=${key}): ${code}`); continue; }
+        // トークンはデッキ外で用意するカードなので、URLに混ざっていても取り込まない
+        if (card.type === "トークン") { errors.push(`トークンはデッキに入りません (key=${key}): ${code}`); continue; }
         const realCode = card.code;
 
         // 配置先を決定
